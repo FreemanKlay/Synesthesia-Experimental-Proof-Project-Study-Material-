@@ -19,14 +19,17 @@ jobs:
             compiler: gcc
             cc: gcc
             cxx: g++
+            is_windows: false
           - os: ubuntu-latest
             compiler: clang
             cc: clang
             cxx: clang++
+            is_windows: false
           - os: windows-latest
             compiler: msvc
             cc: cl
             cxx: cl
+            is_windows: true
 
     steps:
     - name: Checkout do código
@@ -47,6 +50,12 @@ jobs:
       run: |
         ctest --test-dir build -C Release --output-on-failure
 
-    - name: Validar Hash de Referência (PRNG/Benchmark)
+    - name: Validar Hash de Referência (Linux/macOS)
+      if: matrix.is_windows == false
       run: |
         ./build/bench_step
+
+    - name: Validar Hash de Referência (Windows MSVC)
+      if: matrix.is_windows == true
+      run: |
+        .\build\Release\bench_step.exe
